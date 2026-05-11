@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub README Editor</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown.min.css">
+    
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: #ffffff;
+        }
+
+        header {
+            background-color: #24292f;
+            color: #ffffff;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        #editor {
+            flex: 1;
+            padding: 20px;
+            border: none;
+            border-right: 1px solid #d0d7de;
+            resize: none;
+            outline: none;
+            font-family: 'ui-monospace', 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            background-color: #f6f8fa;
+            color: #24292f;
+        }
+
+        #preview-container {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background-color: #ffffff;
+        }
+
+        .markdown-body {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid rgba(27, 31, 36, 0.15);
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-new { background-color: #ffffff; color: #cf222e; border-color: #d0d7de; }
+        .btn-new:hover { background-color: #f6f8fa; }
+
+        .btn-upload { background-color: #ffffff; color: #24292f; }
+        .btn-upload:hover { background-color: #f6f8fa; }
+
+        .btn-download { background-color: #2da44e; color: #ffffff; border: none; }
+        .btn-download:hover { background-color: #2c974b; }
+
+        input[type="file"] { display: none; }
+
+        @media (max-width: 850px) {
+            .main-container { flex-direction: column; }
+            #editor { border-right: none; border-bottom: 1px solid #d0d7de; height: 40%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="actions">
+            <strong>GitHub README Editor</strong>
+            
+            <button class="btn btn-new" id="newBtn">📄 Νέο αρχείο</button>
+
+            <label class="btn btn-upload">
+                📂 Άνοιγμα αρχείου
+                <input type="file" id="fileInput" accept=".md">
+            </label>
+        </div>
+        <button class="btn btn-download" id="downloadBtn">💾 Αποθήκευση .md</button>
+    </header>
+
+    <div class="main-container">
+        <textarea id="editor" placeholder="Πληκτρολογήστε το Markdown σας εδώ..."></textarea>
+        <div id="preview-container">
+            <article id="preview" class="markdown-body"></article>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <script>
+        const editor = document.getElementById('editor');
+        const preview = document.getElementById('preview');
+        const fileInput = document.getElementById('fileInput');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const newBtn = document.getElementById('newBtn');
+
+        function renderMarkdown() {
+            preview.innerHTML = marked.parse(editor.value || '');
+        }
+
+        editor.addEventListener('input', renderMarkdown);
+
+        // Λειτουργία "Νέο Αρχείο"
+        newBtn.addEventListener('click', () => {
+            if (editor.value.trim().length > 0) {
+                const confirmClear = confirm("Είστε σίγουροι ότι θέλετε να ξεκινήσετε νέο αρχείο; Οι αλλαγές που δεν έχουν αποθηκευτεί θα χαθούν.");
+                if (!confirmClear) return;
+            }
+            editor.value = "";
+            renderMarkdown();
+            editor.focus();
+        });
+
+        // Φόρτωση αρχείου
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                editor.value = e.target.result;
+                renderMarkdown();
+            };
+            reader.readAsText(file);
+        });
+
+        // Αποθήκευση αρχείου
+        downloadBtn.addEventListener('click', () => {
+            const content = editor.value;
+            const blob = new Blob([content], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'README.md';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // Αρχικό κείμενο
+        editor.value = "# Τίτλος Project\n\nΞεκινήστε να γράφετε...";
+        renderMarkdown();
+    </script>
+
+</body>
+</html>
